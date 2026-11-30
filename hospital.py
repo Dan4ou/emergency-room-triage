@@ -30,9 +30,11 @@ class Hospital:
         patient = self._find_patient(patient_id)
         if not patient:
             return False, "Невалиден номер на пациент."
+        if patient.stabilized:
+            return False, "Пациентът вече е стабилизиран."
         
         patient.stabilized = True
-        patient.health += 20
+        patient.health = min(patient.max_health, patient.health + 20)
         return True, f"Пациент #{patient.id} е стабилизиран. Влошаването е забавено."
 
     def next_turn(self):
@@ -43,7 +45,7 @@ class Hospital:
             if not p.is_alive():
                 self.patients.remove(p)
                 self.lost_count += 1
-                self.score -= 250
+                self.score = max(0, self.score - 250)
                 lost_now.append(p)
         return lost_now
 
